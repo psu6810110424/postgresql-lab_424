@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Delete Note{% endblock %}
+{% block body %}
+
+<h3 class="my-2 text-danger">Confirm Delete Note</h3>
+<div class="card mb-3">
+  <div class="card-body">
+    <h5 class="card-title">{{ note.title }}</h5>
+    <p class="card-text">{{ note.description }}</p>
+    <p class="card-text"><strong>Tags:</strong>
+      {% for t in note.tags %}
+        <span class="badge bg-secondary">{{ t.name }}</span>
+      {% endfor %}
+    </p>
+  </div>
+</div>
+<form method="POST">
+  <button type="submit" class="btn btn-danger">Delete Note</button>
+  <a href="{{ url_for('index') }}" class="btn btn-secondary">Cancel</a>
+</form>
+
+{% endblock %}

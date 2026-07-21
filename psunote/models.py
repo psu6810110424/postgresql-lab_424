@@ -24,8 +24,8 @@ def init_app(app):
 
 note_tag_m2m = db.Table(
     "note_tag",
-    sa.Column("note_id", sa.ForeignKey("notes.id"), primary_key=True),
-    sa.Column("tag_id", sa.ForeignKey("tags.id"), primary_key=True),
+    sa.Column("note_id", sa.ForeignKey("notes.id", ondelete="CASCADE"), primary_key=True),
+    sa.Column("tag_id", sa.ForeignKey("tags.id", ondelete="CASCADE"), primary_key=True),
 )
 
 
@@ -34,6 +34,12 @@ class Tag(db.Model):
 
     id: Mapped[int] = mapped_column(sa.Integer, primary_key=True)
     name: Mapped[str] = mapped_column(sa.String, nullable=False)
+
+    notes: Mapped[list["Note"]] = relationship(
+        secondary=note_tag_m2m,
+        back_populates="tags",
+        passive_deletes=True,
+    )
 
     created_date = mapped_column(sa.DateTime(timezone=True), server_default=func.now())
 
@@ -46,7 +52,11 @@ class Note(db.Model):
     title: Mapped[str] = mapped_column(sa.String, nullable=False)
     description: Mapped[str] = mapped_column(sa.Text)
 
-    tags: Mapped[list[Tag]] = relationship(secondary=note_tag_m2m)
+    tags: Mapped[list[Tag]] = relationship(
+        secondary=note_tag_m2m,
+        back_populates="notes",
+        passive_deletes=True,
+    )
 
     created_date = mapped_column(sa.DateTime(timezone=True), server_default=func.now())
     updated_date = mapped_column(sa.DateTime(timezone=True), server_default=func.now())
